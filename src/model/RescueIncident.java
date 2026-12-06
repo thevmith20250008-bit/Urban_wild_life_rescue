@@ -23,4 +23,38 @@ public class RescueIncident {
         this.condition = condition;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;
     }
+    public String getIncidentId() {
+        return incidentId;
+    }
+    public Animal getAnimal() {
+        return animal;
+    }
+    public String getLocation() {
+        return location;
+    }
+    public Reporter getReporter() {
+        return reporter;
+    }
+    public Condition getCondition() {
+        return condition;
+    }
+    public PriorityLevel getPriority() {
+        return priority;
+    }
+    public IncidentStatus getStatus() {
+        return status;
+    }
+    public RescueTeam getAssignedTeam() {
+        return assignedTeam;
+    }
+
+    public void setPriority(PriorityLevel priority) {
+        this.priority = priority;
+    }
+    public void setStatus(IncidentStatus status) {
+        this.status = status;
+    }
+    public void setAssignedTeam(RescueTeam assignedTeam) {
+        this.assignedTeam = assignedTeam;
+    }
 }
