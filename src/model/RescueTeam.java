@@ -22,4 +22,20 @@ public class RescueTeam {
         this.currentIncidents = new ArrayList<>();
         this.status = TeamStatus.AVAILABLE;
     }
+    public String getTeamId() { return teamId; }
+    public ArrayList<TeamMember> getMembers() { return members; }
+    public ArrayList<String> getAnimalCategories() { return animalCategories; }
+    public ArrayList<String> getRescueSkills() { return rescueSkills; }
+    public ArrayList<Equipment> getEquipment() { return equipment; }
+    public TeamStatus getStatus() { return status; }
+    public int getMaxSimultaneousIncidents() { return maxSimultaneousIncidents; }
+    public ArrayList<RescueIncident> getCurrentIncidents() { return currentIncidents; }
+
+    public void setStatus(TeamStatus status) { this.status = status; }
+
+    public void addMember(TeamMember member) { members.add(member); }
+    public void addAnimalCategory(String category) { animalCategories.add(category); }
+    public void addRescueSkill(String skill) { rescueSkills.add(skill); }
+    public void addEquipment(Equipment item) { equipment.add(item); }
+
 }
