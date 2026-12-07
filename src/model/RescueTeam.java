@@ -1,6 +1,8 @@
 package model;
 
 import java.util.ArrayList;
+import exception.TeamUnavailableException;
+import exception.MissingEquipmentException;
 
 public class RescueTeam {
     private String teamId;
@@ -49,5 +51,39 @@ public class RescueTeam {
             }
         }
         return false;
+    }
+    public void assignIncident(RescueIncident incident) throws TeamUnavailableException {
+        if (!isAvailable()) {
+            throw new TeamUnavailableException("Team " + teamId + " cannot take more incidents");
+        }
+        currentIncidents.add(incident);
+        incident.setAssignedTeam(this);
+        incident.setStatus(IncidentStatus.ASSIGNED);
+        if (currentIncidents.size() >= maxSimultaneousIncidents) {
+            status = TeamStatus.ASSIGNED;
+        }
+    }
+
+    public void removeIncident(RescueIncident incident) {
+        currentIncidents.remove(incident);
+        if (status == TeamStatus.ASSIGNED && currentIncidents.size() < maxSimultaneousIncidents) {
+            status = TeamStatus.AVAILABLE;
+        }
+    }
+    public boolean hasEquipment(String equipmentName) {
+        for (Equipment item : equipment) {
+            if (item.matches(equipmentName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void checkRequiredEquipment(ArrayList<String> required) throws MissingEquipmentException {
+        for (String name : required) {
+            if (!hasEquipment(name)) {
+                throw new MissingEquipmentException("Team " + teamId + " is missing equipment: " + name);
+            }
+        }
     }
 }
