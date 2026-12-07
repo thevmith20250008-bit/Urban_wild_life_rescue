@@ -38,4 +38,16 @@ public class RescueTeam {
     public void addRescueSkill(String skill) { rescueSkills.add(skill); }
     public void addEquipment(Equipment item) { equipment.add(item); }
 
+    public boolean isAvailable() {
+        return status == TeamStatus.AVAILABLE && currentIncidents.size() < maxSimultaneousIncidents;
+    }
+
+    public boolean canHandle(Animal animal) {
+        for (String category : animalCategories) {
+            if (category.equalsIgnoreCase(animal.getCategory())) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
