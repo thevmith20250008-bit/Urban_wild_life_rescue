@@ -23,6 +23,8 @@ import model.Reporter;
 import model.RescueIncident;
 import model.Reptile;
 import java.util.HashSet;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 public class FileManager {
     public ArrayList<RescueTeam> loadTeams(String filePath) throws IOException, InvalidCsvDataException {
@@ -150,5 +152,52 @@ public class FileManager {
             default:
                 throw new InvalidAnimalTypeException("Invalid animal type: " + type);
         }
+    }
+    private static final String INCIDENT_HEADER =
+            "incidentId,animalType,species,description,trait,condition,location,reporterName,reporterContact,priority,status,teamId";
+
+    public void saveIncidents(String filePath, ArrayList<RescueIncident> incidents) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(INCIDENT_HEADER);
+            writer.newLine();
+            for (RescueIncident incident : incidents) {
+                writer.write(toCsvLine(incident));
+                writer.newLine();
+            }
+        }
+    }
+
+    private String toCsvLine(RescueIncident incident) {
+        Animal animal = incident.getAnimal();
+        String priority = incident.getPriority() == null ? "" : incident.getPriority().name();
+        String teamId = incident.getAssignedTeam() == null ? "" : incident.getAssignedTeam().getTeamId();
+
+        return incident.getIncidentId() + ","
+                + animal.getCategory() + ","
+                + clean(animal.getSpecies()) + ","
+                + clean(animal.getDescription()) + ","
+                + getTrait(animal) + ","
+                + incident.getCondition().name() + ","
+                + clean(incident.getLocation()) + ","
+                + clean(incident.getReporter().getName()) + ","
+                + clean(incident.getReporter().getContactNumber()) + ","
+                + priority + ","
+                + incident.getStatus().name() + ","
+                + teamId;
+    }
+
+    private String getTrait(Animal animal) {
+        if (animal instanceof Bird) {
+            return String.valueOf(((Bird) animal).canFly());
+        } else if (animal instanceof Mammal) {
+            return String.valueOf(((Mammal) animal).isLargeBodied());
+        } else if (animal instanceof Reptile) {
+            return String.valueOf(((Reptile) animal).isVenomous());
+        }
+        return "false";
+    }
+
+    private String clean(String text) {
+        return text.replace(",", " ");
     }
 }
