@@ -10,6 +10,19 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import exception.DuplicateIncidentException;
+import exception.InvalidAnimalTypeException;
+import exception.MissingLocationException;
+import model.Animal;
+import model.Bird;
+import model.Condition;
+import model.IncidentStatus;
+import model.Mammal;
+import model.PriorityLevel;
+import model.Reporter;
+import model.RescueIncident;
+import model.Reptile;
+import java.util.HashSet;
 
 public class FileManager {
     public ArrayList<RescueTeam> loadTeams(String filePath) throws IOException, InvalidCsvDataException {
@@ -64,5 +77,78 @@ public class FileManager {
             return new String[0];
         }
         return value.trim().split(";");
+    }
+    public ArrayList<RescueIncident> loadIncidents(String filePath, ArrayList<RescueTeam> teams)
+            throws IOException, InvalidCsvDataException, DuplicateIncidentException,
+            InvalidAnimalTypeException, MissingLocationException {
+        ArrayList<RescueIncident> incidents = new ArrayList<>();
+        HashSet<String> seenIds = new HashSet<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            reader.readLine();
+            String line;
+            int lineNumber = 1;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                RescueIncident incident = parseIncident(line, lineNumber, teams);
+                if (!seenIds.add(incident.getIncidentId())) {
+                    throw new DuplicateIncidentException("Duplicate incident ID: " + incident.getIncidentId());
+                }
+                incidents.add(incident);
+            }
+        }
+        return incidents;
+    }
+
+    private RescueIncident parseIncident(String line, int lineNumber, ArrayList<RescueTeam> teams)
+            throws InvalidCsvDataException, InvalidAnimalTypeException, MissingLocationException {
+        String[] parts = line.split(",", -1);
+        if (parts.length != 12) {
+            throw new InvalidCsvDataException("Line " + lineNumber + ": expected 12 columns but found " + parts.length);
+        }
+        try {
+            Animal animal = createAnimal(parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim());
+            Condition condition = Condition.valueOf(parts[5].trim().toUpperCase());
+            Reporter reporter = new Reporter(parts[7].trim(), parts[8].trim(), "N/A", "Public");
+
+            RescueIncident incident = new RescueIncident(parts[0].trim(), animal, parts[6].trim(), reporter, condition);
+
+            if (!parts[9].trim().isEmpty()) {
+                incident.setPriority(PriorityLevel.valueOf(parts[9].trim().toUpperCase()));
+            }
+            incident.setStatus(IncidentStatus.valueOf(parts[10].trim().toUpperCase()));
+
+            String teamId = parts[11].trim();
+            if (!teamId.isEmpty()) {
+                for (RescueTeam team : teams) {
+                    if (team.getTeamId().equals(teamId)) {
+                        incident.setAssignedTeam(team);
+                        if (incident.getStatus() != IncidentStatus.COMPLETED) {
+                            team.getCurrentIncidents().add(incident);
+                        }
+                    }
+                }
+            }
+            return incident;
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCsvDataException("Line " + lineNumber + ": invalid condition, priority or status");
+        }
+    }
+
+    private Animal createAnimal(String type, String species, String description, String trait)
+            throws InvalidAnimalTypeException {
+        boolean flag = Boolean.parseBoolean(trait);
+        switch (type.toLowerCase()) {
+            case "bird":
+                return new Bird(species, description, flag);
+            case "mammal":
+                return new Mammal(species, description, flag);
+            case "reptile":
+                return new Reptile(species, description, flag);
+            default:
+                throw new InvalidAnimalTypeException("Invalid animal type: " + type);
+        }
     }
 }
