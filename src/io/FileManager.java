@@ -200,4 +200,42 @@ public class FileManager {
     private String clean(String text) {
         return text.replace(",", " ");
     }
+    public void generateReport(String filePath, ArrayList<RescueIncident> incidents) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write("COMPLETED INCIDENTS");
+            writer.newLine();
+            int completed = 0;
+            for (RescueIncident incident : incidents) {
+                if (incident.getStatus() == IncidentStatus.COMPLETED) {
+                    writer.write(describe(incident));
+                    writer.newLine();
+                    completed++;
+                }
+            }
+
+            writer.newLine();
+            writer.write("PENDING INCIDENTS");
+            writer.newLine();
+            int pending = 0;
+            for (RescueIncident incident : incidents) {
+                if (incident.getStatus() != IncidentStatus.COMPLETED) {
+                    writer.write(describe(incident));
+                    writer.newLine();
+                    pending++;
+                }
+            }
+
+            writer.newLine();
+            writer.write("Total completed: " + completed + ", total pending: " + pending);
+            writer.newLine();
+        }
+    }
+
+    private String describe(RescueIncident incident) {
+        String team = incident.getAssignedTeam() == null ? "none" : incident.getAssignedTeam().getTeamId();
+        String priority = incident.getPriority() == null ? "not set" : incident.getPriority().name();
+        return incident.getIncidentId() + " | " + incident.getAnimal().getCategory()
+                + " | " + incident.getLocation() + " | priority: " + priority
+                + " | status: " + incident.getStatus() + " | team: " + team;
+    }
 }
