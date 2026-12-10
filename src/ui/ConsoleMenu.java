@@ -1,0 +1,86 @@
+package ui;
+
+import service.IncidentManager;
+
+import java.io.IOException;
+import java.util.Scanner;
+
+public class ConsoleMenu {
+
+    private static final String INCIDENTS_FILE = "data/incidents.csv";
+    private static final String REPORT_FILE = "data/report.txt";
+
+    private IncidentManager manager;
+    private Scanner scanner;
+
+    public ConsoleMenu(IncidentManager manager) {
+        this.manager = manager;
+        this.scanner = new Scanner(System.in);
+    }
+
+    public void run() {
+        boolean running = true;
+        while (running) {
+            printMenu();
+            int choice = readInt("Enter your choice: ");
+            switch (choice) {
+                case 0:
+                    saveChanges();
+                    System.out.println("Data saved. Goodbye!");
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice, try again.");
+            }
+        }
+    }
+
+    private void printMenu() {
+        System.out.println();
+        System.out.println("=-=-=-=-= Urban Wildlife Rescue System =-=-=-=-=");
+        System.out.println("1.Report new incident");
+        System.out.println("2.View all incidents");
+        System.out.println("3.View pending incidents");
+        System.out.println("4.Find and assign a team");
+        System.out.println("5.Update incident status");
+        System.out.println("6.Generate report");
+        System.out.println("0.Save and exit");
+    }
+
+    private String readText(String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
+
+    private int readInt(String prompt) {
+        while (true) {
+            String text = readText(prompt);
+            try {
+                return Integer.parseInt(text);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number.");
+            }
+        }
+    }
+
+    private boolean readYesNo(String prompt) {
+        while (true) {
+            String text = readText(prompt + " (y/n): ").toLowerCase();
+            if (text.equals("y")) {
+                return true;
+            }
+            if (text.equals("n")) {
+                return false;
+            }
+            System.out.println("Please type y or n.");
+        }
+    }
+
+    private void saveChanges() {
+        try {
+            manager.saveData(INCIDENTS_FILE);
+        } catch (IOException e) {
+            System.out.println("Could not save data: " + e.getMessage());
+        }
+    }
+}
