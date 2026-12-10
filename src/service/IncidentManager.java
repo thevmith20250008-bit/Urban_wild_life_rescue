@@ -10,6 +10,7 @@ import exception.DuplicateIncidentException;
 import exception.InvalidPriorityException;
 import exception.MissingEquipmentException;
 import exception.TeamUnavailableException;
+import model.IncidentStatus;
 
 public class IncidentManager {
     private ArrayList<RescueIncident> incidents;
@@ -79,5 +80,20 @@ public class IncidentManager {
             throws TeamUnavailableException, MissingEquipmentException {
         team.checkRequiredEquipment(requiredEquipment);
         team.assignIncident(incident);
+    }
+    public void updateStatus(RescueIncident incident, IncidentStatus newStatus) {
+        incident.setStatus(newStatus);
+        if (newStatus == IncidentStatus.COMPLETED && incident.getAssignedTeam() != null) {
+            incident.getAssignedTeam().removeIncident(incident);
+        }
+    }
+    public ArrayList<RescueIncident> getPendingIncidents() {
+        ArrayList<RescueIncident> pending = new ArrayList<>();
+        for (RescueIncident incident : incidents) {
+            if (incident.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
+                pending.add(incident);
+            }
+        }
+        return pending;
     }
 }
