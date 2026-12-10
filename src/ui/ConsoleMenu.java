@@ -4,6 +4,9 @@ import service.IncidentManager;
 
 import java.io.IOException;
 import java.util.Scanner;
+import exception.*;
+import model.*;
+
 
 public class ConsoleMenu {
 
@@ -24,13 +27,16 @@ public class ConsoleMenu {
             printMenu();
             int choice = readInt("Enter your choice: ");
             switch (choice) {
+                default:
+                    System.out.println("Invalid choice, try again.");
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
                     running = false;
                     break;
-                default:
-                    System.out.println("Invalid choice, try again.");
+                case 1:
+                    reportIncident();
+                    break;
             }
         }
     }
@@ -81,6 +87,72 @@ public class ConsoleMenu {
             manager.saveData(INCIDENTS_FILE);
         } catch (IOException e) {
             System.out.println("Could not save data: " + e.getMessage());
+        }
+    }
+    private void reportIncident() {
+        System.out.println("--- Report New Incident ---");
+        try {
+            System.out.println("Animal type: 1 = Bird, 2 = Mammal, 3 = Reptile");
+            int typeChoice = readInt("Choose animal type: ");
+            String species = readText("Species (e.g. Crow): ");
+            String description = readText("Short description: ");
+            Animal animal = createAnimal(typeChoice, species, description);
+
+            Condition condition = readCondition();
+            String location = readText("Location: ");
+            int count = readInt("Number of animals: ");
+            if (count < 1) {
+                System.out.println("Number of animals must be at least 1.");
+                return;
+            }
+            boolean danger = readYesNo("Is there immediate danger?");
+            String special = readText("Special requirements (separate with ; or leave blank): ");
+            String reporterName = readText("Reporter name: ");
+            String reporterPhone = readText("Reporter phone: ");
+
+            Reporter reporter = new Reporter(reporterName, reporterPhone, "N/A", "Public");
+            String id = manager.generateIncidentId();
+            RescueIncident incident = new RescueIncident(id, animal, location, reporter, condition);
+            incident.setNumberOfAnimals(count);
+            incident.setImmediateDanger(danger);
+            incident.setSpecialRequirements(special);
+
+            manager.reportIncident(incident);
+            System.out.println("Incident reported. ID: " + id + ", priority: " + incident.getPriority());
+            saveChanges();
+        } catch (RescueException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private Animal createAnimal(int typeChoice, String species, String description) throws InvalidAnimalTypeException {
+        if (typeChoice == 1) {
+            boolean canFly = readYesNo("Can the bird fly?");
+            return new Bird(species, description, canFly);
+        } else if (typeChoice == 2) {
+            boolean largeBodied = readYesNo("Is the mammal large-bodied?");
+            return new Mammal(species, description, largeBodied);
+        } else if (typeChoice == 3) {
+            boolean venomous = readYesNo("Is the reptile venomous?");
+            return new Reptile(species, description, venomous);
+        }
+        throw new InvalidAnimalTypeException("Invalid animal type choice: " + typeChoice);
+    }
+
+    private Condition readCondition() {
+        while (true) {
+            System.out.println("Condition: 1 = Injured, 2 = Trapped, 3 = Displaced, 4 = Abandoned");
+            int choice = readInt("Choose condition: ");
+            if (choice == 1) {
+                return Condition.INJURED;
+            } else if (choice == 2) {
+                return Condition.TRAPPED;
+            } else if (choice == 3) {
+                return Condition.DISPLACED;
+            } else if (choice == 4) {
+                return Condition.ABANDONED;
+            }
+            System.out.println("Please choose 1 to 4.");
         }
     }
 }
