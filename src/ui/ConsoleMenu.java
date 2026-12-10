@@ -36,6 +36,9 @@ public class ConsoleMenu {
                 case 3:
                     viewPendingIncidents();
                     break;
+                case 4:
+                    findAndAssignTeam();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -203,5 +206,32 @@ public class ConsoleMenu {
                 + " (" + incident.getAnimal().getCategory() + ") | " + incident.getLocation()
                 + " | " + incident.getCondition() + " | priority: " + priority
                 + " | status: " + incident.getStatus() + " | team: " + team);
+    }
+    private void findAndAssignTeam() {
+        String id = readText("Enter incident ID: ");
+        RescueIncident incident = manager.findIncidentById(id);
+        if (incident == null) {
+            System.out.println("No incident found with that ID.");
+            return;
+        }
+        if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
+            System.out.println("This incident already has a team or is finished.");
+            return;
+        }
+
+        try {
+            RescueTeam team = manager.findSuitableTeam(incident);
+            System.out.println("Suitable team found: " + team.getTeamId());
+            boolean confirm = readYesNo("Assign this team?");
+            if (confirm) {
+                manager.assignTeam(incident, team, incident.getRequiredEquipment());
+                System.out.println("Team " + team.getTeamId() + " assigned to " + incident.getIncidentId());
+                saveChanges();
+            }
+        } catch (TeamUnavailableException e) {
+            System.out.println("No team available. The incident stays in Pending Assignment.");
+        } catch (MissingEquipmentException e) {
+            System.out.println("Cannot assign: " + e.getMessage());
+        }
     }
 }
