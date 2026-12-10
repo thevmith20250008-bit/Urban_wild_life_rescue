@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.Scanner;
 import exception.*;
 import model.*;
+import java.util.*;
 
 
 public class ConsoleMenu {
@@ -29,6 +30,12 @@ public class ConsoleMenu {
             switch (choice) {
                 default:
                     System.out.println("Invalid choice, try again.");
+                case 2:
+                    viewAllIncidents();
+                    break;
+                case 3:
+                    viewPendingIncidents();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -154,5 +161,47 @@ public class ConsoleMenu {
             }
             System.out.println("Please choose 1 to 4.");
         }
+    }
+    private void viewAllIncidents() {
+        ArrayList<RescueIncident> incidents = manager.getIncidents();
+        if (incidents.isEmpty()) {
+            System.out.println("No incidents found.");
+            return;
+        }
+        System.out.println("--- All Incidents ---");
+        for (RescueIncident incident : incidents) {
+            printIncident(incident);
+        }
+    }
+
+    private void viewPendingIncidents() {
+        ArrayList<RescueIncident> pending = manager.getPendingIncidents();
+        if (pending.isEmpty()) {
+            System.out.println("No pending incidents.");
+            return;
+        }
+        System.out.println("--- Pending Incidents (most urgent first) ---");
+        for (PriorityLevel level : PriorityLevel.values()) {
+            for (RescueIncident incident : pending) {
+                if (incident.getPriority() == level) {
+                    printIncident(incident);
+                }
+            }
+        }
+    }
+
+    private void printIncident(RescueIncident incident) {
+        String team = "none";
+        if (incident.getAssignedTeam() != null) {
+            team = incident.getAssignedTeam().getTeamId();
+        }
+        String priority = "not set";
+        if (incident.getPriority() != null) {
+            priority = incident.getPriority().toString();
+        }
+        System.out.println(incident.getIncidentId() + " | " + incident.getAnimal().getSpecies()
+                + " (" + incident.getAnimal().getCategory() + ") | " + incident.getLocation()
+                + " | " + incident.getCondition() + " | priority: " + priority
+                + " | status: " + incident.getStatus() + " | team: " + team);
     }
 }
