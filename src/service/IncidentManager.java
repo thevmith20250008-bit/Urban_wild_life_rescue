@@ -6,6 +6,8 @@ import model.RescueTeam;
 import java.util.ArrayList;
 import exception.RescueException;
 import java.io.IOException;
+import exception.DuplicateIncidentException;
+import exception.InvalidPriorityException;
 
 public class IncidentManager {
     private ArrayList<RescueIncident> incidents;
@@ -40,5 +42,31 @@ public class IncidentManager {
 
     public void createReport(String reportFile) throws IOException {
         fileManager.generateReport(reportFile, incidents);
+    }
+    public RescueIncident findIncidentById(String id) {
+        for (RescueIncident incident : incidents) {
+            if (incident.getIncidentId().equals(id)) {
+                return incident;
+            }
+        }
+        return null;
+    }
+
+    public String generateIncidentId() {
+        int number = incidents.size() + 1;
+        String id = "I" + String.format("%03d", number);
+        while (findIncidentById(id) != null) {
+            number++;
+            id = "I" + String.format("%03d", number);
+        }
+        return id;
+    }
+
+    public void reportIncident(RescueIncident incident) throws DuplicateIncidentException, InvalidPriorityException {
+        if (findIncidentById(incident.getIncidentId()) != null) {
+            throw new DuplicateIncidentException("Incident ID already exists: " + incident.getIncidentId());
+        }
+        incident.setPriority(priorityCalculator.calculate(incident.getAnimal(), incident.getCondition()));
+        incidents.add(incident);
     }
 }
