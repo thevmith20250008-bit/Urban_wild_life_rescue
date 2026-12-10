@@ -4,18 +4,26 @@ import exception.InvalidPriorityException;
 import model.Animal;
 import model.Condition;
 import model.PriorityLevel;
+import model.RescueIncident;
 
 public class PriorityCalculator {
-    public PriorityLevel calculate(Animal animal, Condition condition) throws InvalidPriorityException {
-        if (animal == null || condition == null) {
-            throw new InvalidPriorityException("Animal and condition are required to calculate priority");
+    public PriorityLevel calculate(RescueIncident incident) throws InvalidPriorityException {
+        if (incident == null) {
+            throw new InvalidPriorityException("Incident is required to calculate priority");
         }
 
-        int score = animal.getRiskFactor() + getConditionWeight(condition);
+        int score = incident.getAnimal().getRiskFactor() + getConditionWeight(incident.getCondition());
 
-        if (score >= 8) {
+        if (incident.isImmediateDanger()) {
+            score = score + 2;
+        }
+        if (incident.getNumberOfAnimals() >= 3) {
+            score = score + 1;
+        }
+
+        if (score >= 9) {
             return PriorityLevel.CRITICAL;
-        } else if (score >= 6) {
+        } else if (score >= 7) {
             return PriorityLevel.HIGH;
         } else if (score >= 4) {
             return PriorityLevel.MEDIUM;

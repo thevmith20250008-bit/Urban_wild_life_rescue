@@ -69,7 +69,7 @@ public class IncidentManager {
         if (findIncidentById(incident.getIncidentId()) != null) {
             throw new DuplicateIncidentException("Incident ID already exists: " + incident.getIncidentId());
         }
-        incident.setPriority(priorityCalculator.calculate(incident.getAnimal(), incident.getCondition()));
+        incident.setPriority(priorityCalculator.calculate(incident));
         incidents.add(incident);
     }
     public RescueTeam findSuitableTeam(RescueIncident incident) throws TeamUnavailableException {
