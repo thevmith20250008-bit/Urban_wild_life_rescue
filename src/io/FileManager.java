@@ -107,8 +107,8 @@ public class FileManager {
     private RescueIncident parseIncident(String line, int lineNumber, ArrayList<RescueTeam> teams)
             throws InvalidCsvDataException, InvalidAnimalTypeException, MissingLocationException {
         String[] parts = line.split(",", -1);
-        if (parts.length != 12) {
-            throw new InvalidCsvDataException("Line " + lineNumber + ": expected 12 columns but found " + parts.length);
+        if (parts.length != 15) {
+            throw new InvalidCsvDataException("Line " + lineNumber + ": expected 15 columns but found " + parts.length);
         }
         try {
             Animal animal = createAnimal(parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim());
@@ -117,12 +117,16 @@ public class FileManager {
 
             RescueIncident incident = new RescueIncident(parts[0].trim(), animal, parts[6].trim(), reporter, condition);
 
-            if (!parts[9].trim().isEmpty()) {
-                incident.setPriority(PriorityLevel.valueOf(parts[9].trim().toUpperCase()));
-            }
-            incident.setStatus(IncidentStatus.valueOf(parts[10].trim().toUpperCase()));
+            incident.setNumberOfAnimals(Integer.parseInt(parts[9].trim()));
+            incident.setImmediateDanger(Boolean.parseBoolean(parts[10].trim()));
+            incident.setSpecialRequirements(parts[11].trim());
 
-            String teamId = parts[11].trim();
+            if (!parts[12].trim().isEmpty()) {
+                incident.setPriority(PriorityLevel.valueOf(parts[12].trim().toUpperCase()));
+            }
+            incident.setStatus(IncidentStatus.valueOf(parts[13].trim().toUpperCase()));
+
+            String teamId = parts[14].trim();
             if (!teamId.isEmpty()) {
                 for (RescueTeam team : teams) {
                     if (team.getTeamId().equals(teamId)) {
@@ -135,7 +139,7 @@ public class FileManager {
             }
             return incident;
         } catch (IllegalArgumentException e) {
-            throw new InvalidCsvDataException("Line " + lineNumber + ": invalid condition, priority or status");
+            throw new InvalidCsvDataException("Line " + lineNumber + ": invalid number, condition, priority or status");
         }
     }
 
@@ -154,7 +158,7 @@ public class FileManager {
         }
     }
     private static final String INCIDENT_HEADER =
-            "incidentId,animalType,species,description,trait,condition,location,reporterName,reporterContact,priority,status,teamId";
+            "incidentId,animalType,species,description,trait,condition,location,reporterName,reporterContact,numberOfAnimals,immediateDanger,specialRequirements,priority,status,teamId";
 
     public void saveIncidents(String filePath, ArrayList<RescueIncident> incidents) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
@@ -181,6 +185,9 @@ public class FileManager {
                 + clean(incident.getLocation()) + ","
                 + clean(incident.getReporter().getName()) + ","
                 + clean(incident.getReporter().getContactNumber()) + ","
+                + incident.getNumberOfAnimals() + ","
+                + incident.isImmediateDanger() + ","
+                + clean(incident.getSpecialRequirements()) + ","
                 + priority + ","
                 + incident.getStatus().name() + ","
                 + teamId;
