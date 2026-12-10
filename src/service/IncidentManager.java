@@ -4,6 +4,8 @@ import io.FileManager;
 import model.RescueIncident;
 import model.RescueTeam;
 import java.util.ArrayList;
+import exception.RescueException;
+import java.io.IOException;
 
 public class IncidentManager {
     private ArrayList<RescueIncident> incidents;
@@ -26,5 +28,17 @@ public class IncidentManager {
 
     public ArrayList<RescueTeam> getTeams() {
         return teams;
+    }
+    public void loadData(String teamsFile, String incidentsFile) throws IOException, RescueException {
+        teams = fileManager.loadTeams(teamsFile);
+        incidents = fileManager.loadIncidents(incidentsFile, teams);
+    }
+
+    public void saveData(String incidentsFile) throws IOException {
+        fileManager.saveIncidents(incidentsFile, incidents);
+    }
+
+    public void createReport(String reportFile) throws IOException {
+        fileManager.generateReport(reportFile, incidents);
     }
 }
