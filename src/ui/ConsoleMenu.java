@@ -39,6 +39,9 @@ public class ConsoleMenu {
                 case 4:
                     findAndAssignTeam();
                     break;
+                case 5:
+                    updateIncidentStatus();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -233,5 +236,30 @@ public class ConsoleMenu {
         } catch (MissingEquipmentException e) {
             System.out.println("Cannot assign: " + e.getMessage());
         }
+    }
+    private void updateIncidentStatus() {
+        String id = readText("Enter incident ID: ");
+        RescueIncident incident = manager.findIncidentById(id);
+        if (incident == null) {
+            System.out.println("No incident found with that ID.");
+            return;
+        }
+        if (incident.getAssignedTeam() == null) {
+            System.out.println("Assign a team to this incident first.");
+            return;
+        }
+
+        System.out.println("New status: 1 = In progress, 2 = Completed");
+        int choice = readInt("Choose: ");
+        if (choice == 1) {
+            manager.updateStatus(incident, IncidentStatus.IN_PROGRESS);
+        } else if (choice == 2) {
+            manager.updateStatus(incident, IncidentStatus.COMPLETED);
+        } else {
+            System.out.println("Invalid choice.");
+            return;
+        }
+        System.out.println("Status updated to " + incident.getStatus());
+        saveChanges();
     }
 }
