@@ -8,6 +8,8 @@ import exception.RescueException;
 import java.io.IOException;
 import exception.DuplicateIncidentException;
 import exception.InvalidPriorityException;
+import exception.MissingEquipmentException;
+import exception.TeamUnavailableException;
 
 public class IncidentManager {
     private ArrayList<RescueIncident> incidents;
@@ -68,5 +70,14 @@ public class IncidentManager {
         }
         incident.setPriority(priorityCalculator.calculate(incident.getAnimal(), incident.getCondition()));
         incidents.add(incident);
+    }
+    public RescueTeam findSuitableTeam(RescueIncident incident) throws TeamUnavailableException {
+        return teamMatcher.findTeam(incident, teams);
+    }
+
+    public void assignTeam(RescueIncident incident, RescueTeam team, ArrayList<String> requiredEquipment)
+            throws TeamUnavailableException, MissingEquipmentException {
+        team.checkRequiredEquipment(requiredEquipment);
+        team.assignIncident(incident);
     }
 }
