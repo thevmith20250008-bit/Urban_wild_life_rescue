@@ -42,6 +42,9 @@ public class ConsoleMenu {
                 case 5:
                     updateIncidentStatus();
                     break;
+                case 6:
+                    generateReport();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -261,5 +264,13 @@ public class ConsoleMenu {
         }
         System.out.println("Status updated to " + incident.getStatus());
         saveChanges();
+    }
+    private void generateReport() {
+        try {
+            manager.createReport(REPORT_FILE);
+            System.out.println("Report saved to " + REPORT_FILE);
+        } catch (IOException e) {
+            System.out.println("Could not write the report: " + e.getMessage());
+        }
     }
 }
