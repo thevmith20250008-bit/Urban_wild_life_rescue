@@ -9,7 +9,8 @@ import java.util.ArrayList;
 public class TeamMatcher {
     public RescueTeam findTeam(RescueIncident incident, ArrayList<RescueTeam> teams) throws TeamUnavailableException {
         for (RescueTeam team : teams) {
-            if (team.isAvailable() && team.canHandle(incident.getAnimal())) {
+            if (team.isAvailable() && team.canHandle(incident.getAnimal())
+                    && team.hasAllEquipment(incident.getRequiredEquipment()))  {
                 return team;
             }
         }

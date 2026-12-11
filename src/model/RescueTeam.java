@@ -86,4 +86,12 @@ public class RescueTeam {
             }
         }
     }
+    public boolean hasAllEquipment(ArrayList<String> required) {
+        for (String name : required) {
+            if (!hasEquipment(name)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
