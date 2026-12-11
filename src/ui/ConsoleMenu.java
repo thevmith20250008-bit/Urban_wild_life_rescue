@@ -7,6 +7,7 @@ import java.util.Scanner;
 import exception.*;
 import model.*;
 import java.util.*;
+import concurrent.IncidentProcessor;
 
 
 public class ConsoleMenu {
@@ -45,6 +46,9 @@ public class ConsoleMenu {
                 case 6:
                     generateReport();
                     break;
+                case 7:
+                    processPendingConcurrently();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -66,6 +70,7 @@ public class ConsoleMenu {
         System.out.println("4.Find and assign a team");
         System.out.println("5.Update incident status");
         System.out.println("6.Generate report");
+        System.out.println("7. Auto-assign all pending incidents (threads)");
         System.out.println("0.Save and exit");
     }
 
@@ -272,5 +277,33 @@ public class ConsoleMenu {
         } catch (IOException e) {
             System.out.println("Could not write the report: " + e.getMessage());
         }
+    }
+    private void processPendingConcurrently() {
+        ArrayList<RescueIncident> pending = manager.getPendingIncidents();
+        if (pending.isEmpty()) {
+            System.out.println("No pending incidents.");
+            return;
+        }
+
+        ArrayList<IncidentProcessor> workers = new ArrayList<>();
+        for (PriorityLevel level : PriorityLevel.values()) {
+            for (RescueIncident incident : pending) {
+                if (incident.getPriority() == level) {
+                    IncidentProcessor worker = new IncidentProcessor(manager, incident);
+                    workers.add(worker);
+                    worker.start();
+                }
+            }
+        }
+
+        for (IncidentProcessor worker : workers) {
+            try {
+                worker.join();
+            } catch (InterruptedException e) {
+                System.out.println("A worker was interrupted.");
+            }
+        }
+        System.out.println("All pending incidents processed.");
+        saveChanges();
     }
 }
