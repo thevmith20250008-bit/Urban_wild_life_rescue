@@ -11,8 +11,8 @@ import java.util.*;
 
 public class ConsoleMenu {
 
-    private static final String INCIDENTS_FILE = "data/incidents.csv";
-    private static final String REPORT_FILE = "data/report.txt";
+    private static final String INCIDENTS_FILE = "src/data/incidents.csv";
+    private static final String REPORT_FILE = "src/data/report.txt";
 
     private IncidentManager manager;
     private Scanner scanner;

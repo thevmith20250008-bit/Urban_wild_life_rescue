@@ -11,7 +11,7 @@ public class Main {
         IncidentManager manager = new IncidentManager();
 
         try {
-            manager.loadData("data/teams.csv", "data/incidents.csv");
+            manager.loadData("src/data/teams.csv", "src/data/incidents.csv");
             System.out.println("Loaded " + manager.getTeams().size() + " teams and "
                     + manager.getIncidents().size() + " incidents.");
         } catch (IOException e) {

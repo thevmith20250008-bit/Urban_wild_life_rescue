@@ -96,4 +96,11 @@ public class IncidentManager {
         }
         return pending;
     }
+    public synchronized RescueTeam autoAssign(RescueIncident incident)
+            throws TeamUnavailableException, MissingEquipmentException {
+        RescueTeam team = teamMatcher.findTeam(incident, teams);
+        team.checkRequiredEquipment(incident.getRequiredEquipment());
+        team.assignIncident(incident);
+        return team;
+    }
 }
