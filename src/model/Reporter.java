@@ -6,6 +6,7 @@ public class Reporter extends Person {
 
     public Reporter(String name,String contactNumber, String email,String reporterType){
         super(name, contactNumber ,email);
+        this.reporterType = reporterType;
     }
     public String getReporterType(){
         return reporterType;

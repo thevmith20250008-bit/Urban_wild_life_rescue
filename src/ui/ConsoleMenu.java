@@ -29,8 +29,9 @@ public class ConsoleMenu {
             printMenu();
             int choice = readInt("Enter your choice: ");
             switch (choice) {
-                default:
-                    System.out.println("Invalid choice, try again.");
+                case 1:
+                    reportIncident();
+                    break;
                 case 2:
                     viewAllIncidents();
                     break;
@@ -54,8 +55,8 @@ public class ConsoleMenu {
                     System.out.println("Data saved. Goodbye!");
                     running = false;
                     break;
-                case 1:
-                    reportIncident();
+                default:
+                    System.out.println("Invalid choice, try again.");
                     break;
             }
         }

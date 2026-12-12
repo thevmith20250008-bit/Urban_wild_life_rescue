@@ -1,33 +1,12 @@
 package io;
 
-import exception.InvalidCsvDataException;
-import model.Equipment;
-import model.RescueTeam;
-import model.TeamMember;
-import model.TeamStatus;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
-import exception.DuplicateIncidentException;
-import exception.InvalidAnimalTypeException;
-import exception.MissingLocationException;
-import model.Animal;
-import model.Bird;
-import model.Condition;
-import model.IncidentStatus;
-import model.Mammal;
-import model.PriorityLevel;
-import model.Reporter;
-import model.RescueIncident;
-import model.Reptile;
-import java.util.HashSet;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
+import exception.*;
+import model.*;
+import java.io.*;
+import java.util.*;
 
 public class FileManager {
-    public ArrayList<RescueTeam> loadTeams(String filePath) throws IOException, InvalidCsvDataException {
+    public ArrayList<RescueTeam> loadTeams(String filePath) throws IOException, InvalidCsvDataException, InvalidTeamException {
         ArrayList<RescueTeam> teams = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             reader.readLine();
@@ -43,14 +22,22 @@ public class FileManager {
         }
         return teams;
     }
-
-    private RescueTeam parseTeam(String line, int lineNumber) throws InvalidCsvDataException {
+    private RescueTeam parseTeam(String line, int lineNumber) throws InvalidCsvDataException, InvalidTeamException {
         String[] parts = line.split(",", -1);
         if (parts.length != 7) {
             throw new InvalidCsvDataException("Line " + lineNumber + ": expected 7 columns but found " + parts.length);
         }
         try {
-            RescueTeam team = new RescueTeam(parts[0].trim(), Integer.parseInt(parts[1].trim()));
+            String teamId = parts[0].trim();
+            int maxIncidents = Integer.parseInt(parts[1].trim());
+            if (teamId.isEmpty()) {
+                throw new InvalidTeamException("Line " + lineNumber + ": team ID is missing");
+            }
+            if (maxIncidents < 1) {
+                throw new InvalidTeamException("Line " + lineNumber + ": max incidents must be at least 1");
+            }
+
+            RescueTeam team = new RescueTeam(teamId, maxIncidents);
             team.setStatus(TeamStatus.valueOf(parts[2].trim().toUpperCase()));
             for (String category : splitList(parts[3])) {
                 team.addAnimalCategory(category);
@@ -67,6 +54,9 @@ public class FileManager {
                     throw new InvalidCsvDataException("Line " + lineNumber + ": member must be id:name:speciality");
                 }
                 team.addMember(new TeamMember(details[0], details[1], details[2]));
+            }
+            if (team.getAnimalCategories().isEmpty()) {
+                throw new InvalidTeamException("Line " + lineNumber + ": team must handle at least one animal category");
             }
             return team;
         } catch (IllegalArgumentException e) {
