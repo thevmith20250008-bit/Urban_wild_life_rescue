@@ -38,6 +38,11 @@ public class IncidentManager {
     public void loadData(String teamsFile, String incidentsFile) throws IOException, RescueException {
         teams = fileManager.loadTeams(teamsFile);
         incidents = fileManager.loadIncidents(incidentsFile, teams);
+        for (RescueIncident incident : incidents) {
+            if (incident.getPriority() == null) {
+                incident.setPriority(priorityCalculator.calculate(incident));
+            }
+        }
     }
 
     public void saveData(String incidentsFile) throws IOException {
