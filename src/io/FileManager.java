@@ -235,4 +235,43 @@ public class FileManager {
                 + " | " + incident.getLocation() + " | priority: " + priority
                 + " | status: " + incident.getStatus() + " | team: " + team;
     }
+    private static final String TEAM_HEADER = "teamId,maxIncidents,status,categories,skills,equipment,members";
+
+    public void saveTeams(String filePath, ArrayList<RescueTeam> teams) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(TEAM_HEADER);
+            writer.newLine();
+            for (RescueTeam team : teams) {
+                ArrayList<String> equipmentNames = new ArrayList<>();
+                for (Equipment item : team.getEquipment()) {
+                    equipmentNames.add(item.getName());
+                }
+                ArrayList<String> memberTexts = new ArrayList<>();
+                for (TeamMember member : team.getMembers()) {
+                    memberTexts.add(member.getMemberId() + ":" + member.getName() + ":" + member.getSpeciality());
+                }
+
+                String line = clean(team.getTeamId()) + ","
+                        + team.getMaxSimultaneousIncidents() + ","
+                        + team.getStatus().name() + ","
+                        + joinList(team.getAnimalCategories()) + ","
+                        + joinList(team.getRescueSkills()) + ","
+                        + joinList(equipmentNames) + ","
+                        + joinList(memberTexts);
+                writer.write(line);
+                writer.newLine();
+            }
+        }
+    }
+
+    private String joinList(ArrayList<String> items) {
+        String result = "";
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) {
+                result = result + ";";
+            }
+            result = result + clean(items.get(i));
+        }
+        return result;
+    }
 }
