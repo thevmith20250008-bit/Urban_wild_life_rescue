@@ -14,6 +14,7 @@ public class ConsoleMenu {
 
     private static final String INCIDENTS_FILE = "src/data/incidents.csv";
     private static final String REPORT_FILE = "src/data/report.txt";
+    private static final String TEAMS_FILE = "src/data/teams.csv";
 
     private IncidentManager manager;
     private Scanner scanner;
@@ -50,6 +51,9 @@ public class ConsoleMenu {
                 case 7:
                     processPendingConcurrently();
                     break;
+                case 8:
+                    registerTeam();
+                    break;
                 case 0:
                     saveChanges();
                     System.out.println("Data saved. Goodbye!");
@@ -72,6 +76,7 @@ public class ConsoleMenu {
         System.out.println("5.Update incident status");
         System.out.println("6.Generate report");
         System.out.println("7. Auto-assign all pending incidents (threads)");
+        System.out.println("8. Register new rescue team");
         System.out.println("0.Save and exit");
     }
 
@@ -116,8 +121,8 @@ public class ConsoleMenu {
         try {
             System.out.println("Animal type: 1 = Bird, 2 = Mammal, 3 = Reptile");
             int typeChoice = readInt("Choose animal type: ");
-            String species = readText("Species (e.g. Crow): ");
-            String description = readText("Short description: ");
+            String species = readRequiredText(("Species (e.g. Crow): "));
+            String description = readRequiredText("Short description: ");
             Animal animal = createAnimal(typeChoice, species, description);
 
             Condition condition = readCondition();
@@ -129,8 +134,8 @@ public class ConsoleMenu {
             }
             boolean danger = readYesNo("Is there immediate danger?");
             String special = readText("Special requirements (separate with ; or leave blank): ");
-            String reporterName = readText("Reporter name: ");
-            String reporterPhone = readText("Reporter phone: ");
+            String reporterName = readRequiredText("Reporter name: ");
+            String reporterPhone = readRequiredText("Reporter phone: ");
 
             Reporter reporter = new Reporter(reporterName, reporterPhone, "N/A", "Public");
             String id = manager.generateIncidentId();
@@ -306,5 +311,57 @@ public class ConsoleMenu {
         }
         System.out.println("All pending incidents processed.");
         saveChanges();
+    }
+    private String readRequiredText(String prompt) {
+        while (true) {
+            String text = readText(prompt);
+            if (!text.isEmpty()) {
+                return text;
+            }
+            System.out.println("This cannot be empty.");
+        }
+    }
+
+    private void registerTeam() {
+        System.out.println("--- Register Rescue Team ---");
+        String teamId = readRequiredText("Team ID: ");
+        int max = readInt("Max simultaneous incidents: ");
+        RescueTeam team = new RescueTeam(teamId, max);
+
+        String categories = readRequiredText("Animal categories (e.g. Bird;Mammal): ");
+        for (String category : categories.split(";")) {
+            team.addAnimalCategory(category.trim());
+        }
+
+        String skills = readText("Rescue skills (separate with ; or leave blank): ");
+        if (!skills.isEmpty()) {
+            for (String skill : skills.split(";")) {
+                team.addRescueSkill(skill.trim());
+            }
+        }
+
+        String equipment = readText("Equipment (separate with ; or leave blank): ");
+        if (!equipment.isEmpty()) {
+            for (String item : equipment.split(";")) {
+                team.addEquipment(new Equipment(item.trim(), item.trim(), "General"));
+            }
+        }
+
+        while (readYesNo("Add a team member?")) {
+            String memberId = readRequiredText("Member ID: ");
+            String memberName = readRequiredText("Member name: ");
+            String speciality = readRequiredText("Speciality: ");
+            team.addMember(new TeamMember(memberId, memberName, speciality));
+        }
+
+        try {
+            manager.registerTeam(team);
+            manager.saveTeams(TEAMS_FILE);
+            System.out.println("Team " + teamId + " registered and saved.");
+        } catch (InvalidTeamException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Could not save teams: " + e.getMessage());
+        }
     }
 }

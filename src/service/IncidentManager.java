@@ -11,6 +11,7 @@ import exception.InvalidPriorityException;
 import exception.MissingEquipmentException;
 import exception.TeamUnavailableException;
 import model.IncidentStatus;
+import exception.InvalidTeamException;
 
 public class IncidentManager {
     private ArrayList<RescueIncident> incidents;
@@ -102,5 +103,33 @@ public class IncidentManager {
         team.checkRequiredEquipment(incident.getRequiredEquipment());
         team.assignIncident(incident);
         return team;
+    }
+    public RescueTeam findTeamById(String id) {
+        for (RescueTeam team : teams) {
+            if (team.getTeamId().equals(id)) {
+                return team;
+            }
+        }
+        return null;
+    }
+
+    public void registerTeam(RescueTeam team) throws InvalidTeamException {
+        if (team.getTeamId().isEmpty()) {
+            throw new InvalidTeamException("Team ID is required");
+        }
+        if (team.getMaxSimultaneousIncidents() < 1) {
+            throw new InvalidTeamException("Max simultaneous incidents must be at least 1");
+        }
+        if (team.getAnimalCategories().isEmpty()) {
+            throw new InvalidTeamException("Team must handle at least one animal category");
+        }
+        if (findTeamById(team.getTeamId()) != null) {
+            throw new InvalidTeamException("Team ID already exists: " + team.getTeamId());
+        }
+        teams.add(team);
+    }
+
+    public void saveTeams(String teamsFile) throws IOException {
+        fileManager.saveTeams(teamsFile, teams);
     }
 }
