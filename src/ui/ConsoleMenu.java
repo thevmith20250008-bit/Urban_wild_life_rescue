@@ -262,6 +262,10 @@ public class ConsoleMenu {
             System.out.println("Assign a team to this incident first.");
             return;
         }
+        if (incident.getStatus() == IncidentStatus.COMPLETED) {
+            System.out.println("This incident is already completed.");
+            return;
+        }
 
         System.out.println("New status: 1 = In progress, 2 = Completed");
         int choice = readInt("Choose: ");
