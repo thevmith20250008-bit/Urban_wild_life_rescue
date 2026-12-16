@@ -72,7 +72,7 @@ public class FileManager {
     }
     public ArrayList<RescueIncident> loadIncidents(String filePath, ArrayList<RescueTeam> teams)
             throws IOException, InvalidCsvDataException, DuplicateIncidentException,
-            InvalidAnimalTypeException, MissingLocationException {
+            InvalidAnimalTypeException, MissingLocationException,InvalidPriorityException {
         ArrayList<RescueIncident> incidents = new ArrayList<>();
         HashSet<String> seenIds = new HashSet<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
@@ -95,10 +95,10 @@ public class FileManager {
     }
 
     private RescueIncident parseIncident(String line, int lineNumber, ArrayList<RescueTeam> teams)
-            throws InvalidCsvDataException, InvalidAnimalTypeException, MissingLocationException {
+            throws InvalidCsvDataException, InvalidAnimalTypeException, MissingLocationException,InvalidPriorityException {
         String[] parts = line.split(",", -1);
         if (parts.length != 15) {
-            throw new InvalidCsvDataException("Line " + lineNumber + ": expected 15 columns but found " + parts.length);
+            throw new InvalidCsvDataException("Line " + lineNumber + ": invalid number, condition or status");
         }
         try {
             Animal animal = createAnimal(parts[1].trim(), parts[2].trim(), parts[3].trim(), parts[4].trim());
@@ -112,7 +112,7 @@ public class FileManager {
             incident.setSpecialRequirements(parts[11].trim());
 
             if (!parts[12].trim().isEmpty()) {
-                incident.setPriority(PriorityLevel.valueOf(parts[12].trim().toUpperCase()));
+                incident.setPriority(readPriority(parts[12].trim(),lineNumber));
             }
             incident.setStatus(IncidentStatus.valueOf(parts[13].trim().toUpperCase()));
 
@@ -130,6 +130,13 @@ public class FileManager {
             return incident;
         } catch (IllegalArgumentException e) {
             throw new InvalidCsvDataException("Line " + lineNumber + ": invalid number, condition, priority or status");
+        }
+    }
+    private PriorityLevel readPriority(String text, int lineNumber) throws InvalidPriorityException {
+        try {
+            return PriorityLevel.valueOf(text.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidPriorityException("Line " + lineNumber + ": invalid priority '" + text + "'");
         }
     }
 

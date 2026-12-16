@@ -144,4 +144,10 @@ public class FileManagerTest {
         assertTrue(text.contains("PENDING INCIDENTS"));
         assertTrue(text.contains("Total completed: 0, total pending: 1"));
     }
+    @Test
+    public void invalidPriorityInFileIsRejected() throws Exception {
+        String path = writeFile("incidents.csv", INCIDENT_HEADER,
+                "I001,Bird,Crow,Injured wing,true,INJURED,Negombo,Amal,0771234567,1,false,,URGENT,PENDING_ASSIGNMENT,");
+        assertThrows(InvalidPriorityException.class, () -> fileManager.loadIncidents(path, new ArrayList<>()));
+    }
 }

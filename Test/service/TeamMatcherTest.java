@@ -61,4 +61,29 @@ public class TeamMatcherTest {
         incident.setSpecialRequirements("Ladder");
         assertEquals("T2", matcher.findTeam(incident, teams).getTeamId());
     }
+    @Test
+    public void skipsTeamsWithoutRequiredSkill() throws Exception {
+        RescueTeam noSkill = makeTeam("T1", "Reptile");
+        RescueTeam withSkill = makeTeam("T2", "Reptile");
+        withSkill.addRescueSkill("Snake Handling");
+        ArrayList<RescueTeam> teams = new ArrayList<>();
+        teams.add(noSkill);
+        teams.add(withSkill);
+
+        Animal cobra = new Reptile("Cobra", "In a shop", true);
+        Reporter reporter = new Reporter("Amal", "0771234567", "N/A", "Public");
+        RescueIncident incident = new RescueIncident("I001", cobra, "Negombo", reporter, Condition.TRAPPED);
+        assertEquals("T2", matcher.findTeam(incident, teams).getTeamId());
+    }
+
+    @Test
+    public void throwsWhenNoTeamHasTheRequiredSkill() throws Exception {
+        ArrayList<RescueTeam> teams = new ArrayList<>();
+        teams.add(makeTeam("T1", "Reptile"));
+
+        Animal cobra = new Reptile("Cobra", "In a shop", true);
+        Reporter reporter = new Reporter("Amal", "0771234567", "N/A", "Public");
+        RescueIncident incident = new RescueIncident("I001", cobra, "Negombo", reporter, Condition.TRAPPED);
+        assertThrows(TeamUnavailableException.class, () -> matcher.findTeam(incident, teams));
+    }
 }
