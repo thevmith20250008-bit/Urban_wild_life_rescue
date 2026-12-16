@@ -94,4 +94,15 @@ public class RescueTeam {
         }
         return true;
     }
+    public boolean hasSkill(String skill) {
+        if (skill == null || skill.isEmpty()) {
+            return true;
+        }
+        for (String teamSkill : rescueSkills) {
+            if (teamSkill.equalsIgnoreCase(skill)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
