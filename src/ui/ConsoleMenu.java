@@ -12,9 +12,9 @@ import concurrent.IncidentProcessor;
 
 public class ConsoleMenu {
 
-    private static final String INCIDENTS_FILE = "src/data/incidents.csv";
-    private static final String REPORT_FILE = "src/data/report.txt";
-    private static final String TEAMS_FILE = "src/data/teams.csv";
+    private static final String INCIDENTS_FILE = "data/incidents.csv";
+    private static final String REPORT_FILE = "data/report.txt";
+    private static final String TEAMS_FILE = "data/teams.csv";
 
     private IncidentManager manager;
     private Scanner scanner;

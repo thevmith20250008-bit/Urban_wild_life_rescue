@@ -24,4 +24,11 @@ public class Mammal extends Animal{
         }
         return 3;
     }
+    @Override
+    public String getRequiredSkill() {
+        if (largeBodied) {
+            return "Large Animal Handling";
+        }
+        return "";
+    }
 }

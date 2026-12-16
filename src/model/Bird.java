@@ -23,5 +23,9 @@ public class Bird extends Animal {
         }
         return 2;
     }
+    @Override
+    public String getRequiredSkill() {
+        return "";
+    }
 
 }

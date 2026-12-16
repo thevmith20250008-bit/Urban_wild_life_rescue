@@ -24,4 +24,11 @@ public class Reptile extends Animal{
         }
         return 2;
     }
+    @Override
+    public String getRequiredSkill() {
+        if (venomous) {
+            return "Snake Handling";
+        }
+        return "";
+    }
 }

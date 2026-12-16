@@ -19,4 +19,5 @@ public abstract class Animal {
 
     public abstract String getCategory();
     public abstract int getRiskFactor();
+    public abstract String getRequiredSkill();
 }
