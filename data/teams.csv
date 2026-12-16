@@ -1,0 +1,5 @@
+teamId,maxIncidents,status,categories,skills,equipment,members
+T1,2,AVAILABLE,Bird;Mammal,Climbing;First Aid,Ladder;Animal Carrier,M1:Nimal:Birds;M2:Kasun:Climbing
+T2,1,AVAILABLE,Reptile,Snake Handling,Snake Tongs;Animal Carrier,M3:Sanduni:Reptiles
+T3,1,UNAVAILABLE,Mammal,Large Animal Handling,Animal Carrier;Net,M4:Ruwan:Mammals
+T4,2,AVAILABLE,Bird,First Aid,Animal Carrier,M5:Dilini:Birds

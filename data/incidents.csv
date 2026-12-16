@@ -1,0 +1,8 @@
+incidentId,animalType,species,description,trait,condition,location,reporterName,reporterContact,numberOfAnimals,immediateDanger,specialRequirements,priority,status,teamId
+I001,Bird,Crow,Injured wing,true,INJURED,Negombo Town,Amal Perera,0771234567,1,false,Animal Carrier,MEDIUM,PENDING_ASSIGNMENT,
+I002,Mammal,Monkey,Stuck on electric pole,false,TRAPPED,Ja-Ela Main Road,Nadeesha Silva,0712345678,1,true,Ladder,HIGH,ASSIGNED,T1
+I003,Reptile,Cobra,Found inside a shop,true,TRAPPED,Wattala Market,Kamal Fernando,0759876543,1,true,Snake Tongs,CRITICAL,PENDING_ASSIGNMENT,
+I004,Mammal,Buffalo,Injured on the road,true,INJURED,Minuwangoda Junction,Sunil Jayasinghe,0701122334,1,false,Net,HIGH,PENDING_ASSIGNMENT,
+I005,Bird,Sparrow,Chicks fallen from nest,true,DISPLACED,Negombo Beach Road,Ishara Mendis,0772223344,4,false,Ladder,LOW,PENDING_ASSIGNMENT,
+I006,Bird,Kingfisher,Tangled in fishing line,true,TRAPPED,Negombo Lagoon,Chamara Silva,0763344556,1,false,Animal Carrier,MEDIUM,COMPLETED,T4
+I007,Reptile,Monitor Lizard,Lost in a garden,false,DISPLACED,Katunayake,Priyanka Dias,0705566778,1,false,,LOW,PENDING_ASSIGNMENT,
